@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>University Clinic</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f9;--card:#fff;--tx:#1d2733;--mu:#5d6b7a;--bd:#d6dde5;--pr:#0d6efd;--prt:#fff;--wa:#fff3cd;--wat:#664d03;--er:#f8d7da;--ert:#58151c;--ok:#d1e7dd;--okt:#0a3622;--hd:#0b3d91}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#19212b;--tx:#e6ebf1;--mu:#9aa8b6;--bd:#2c3846;--pr:#4d94ff;--prt:#06101f;--wa:#3a2f08;--wat:#ffda6a;--er:#3b1519;--ert:#f1aeb5;--ok:#0f2e22;--okt:#a3cfbb;--hd:#16233a}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--hd);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+header b{margin-right:8px}header a,header button{color:#fff;background:none;border:0;font:inherit;cursor:pointer;padding:6px 8px;border-radius:5px}
+header a.on,header a:hover,header button:hover{background:rgba(255,255,255,.18)}header .sp{flex:1}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:0 0 12px}h2{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px}
+.g{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.big{font-size:28px;font-weight:600}.mu{color:var(--mu)}.sm{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.row>label{flex:1 1 200px}.row>.w2{flex:2 1 400px}.row>.w1{flex:0 1 110px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:8px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:1px}
+.btn{background:var(--pr);color:var(--prt);border:1px solid var(--pr);border-radius:6px;padding:8px 14px;font:600 14px system-ui;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.o{background:none;color:var(--pr)}.btn.d{background:none;color:#dc3545;border-color:#dc3545}.btn.s{padding:4px 9px;font-size:13px}
+.al{padding:10px 12px;border-radius:6px;margin:0 0 12px}.wa{background:var(--wa);color:var(--wat)}.er{background:var(--er);color:var(--ert)}.ok{background:var(--ok);color:var(--okt)}.nu{background:var(--card);border:1px dashed var(--bd);color:var(--mu)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mu);font-weight:600}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}tbody tr:nth-child(even){background:color-mix(in srgb,var(--bd) 20%,transparent)}
+.bd{padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}.bd.Open{background:var(--wa);color:var(--wat)}.bd.Completed{background:var(--ok);color:var(--okt)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-top:14px;flex-wrap:wrap}.tabs button{background:none;border:0;padding:9px 14px;font:inherit;color:var(--mu);cursor:pointer;border-bottom:3px solid transparent}.tabs button.on{color:var(--pr);border-color:var(--pr);font-weight:600}
+.login{max-width:360px;margin:8vh auto}.login .card{display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+</style></head><body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=()=>new Date().toISOString().slice(0,10);
+const NOW=()=>new Date().toISOString().slice(0,16).replace('T',' ');
+const age=d=>Math.floor((Date.now()-new Date(d))/31557600000);
+const pw0='Clinic@2026',KEY='clinic_db_v1';
+let D,U=null,V={p:'login'},FL=null,dl=null;
+
+function seed(){return{n:100,
+ depts:[{id:1,name:'Computer Science and Mathematics'},{id:2,name:'Nursing Science'},{id:3,name:'Accounting and Finance'}],
+ progs:[{id:1,name:'Computer Science',dept:1},{id:2,name:'Mathematics',dept:1},{id:3,name:'Nursing',dept:2},{id:4,name:'Accounting',dept:3}],
+ staff:[{id:1,name:'Dr. Amaka Obi',role:'Doctor',user:'dr.obi',pw:pw0},{id:2,name:'Nurse Joy Peters',role:'Nurse',user:'n.joy',pw:pw0},{id:3,name:'Dr. Musa Bello',role:'Doctor',user:'dr.bello',pw:pw0},{id:4,name:'System Admin',role:'Administrator',user:'admin',pw:pw0}],
+ students:[{id:1,matric:'CSC/2022/001',card:'CARD-0001',first:'Tekena',last:'Brown',other:'',gender:'Male',dob:'2003-05-14',blood:'O+',geno:'AA',prog:1,level:'300',phone:'08033333333',addr:'12 Marine Road, Port Harcourt',ecn:'Mrs. Grace Brown',ecp:'08044444444',ece:'grace.brown@example.com'},
+  {id:2,matric:'NUR/2023/014',card:'CARD-0002',first:'Ada',last:'Okafor',other:'Chiamaka',gender:'Female',dob:'2004-02-21',blood:'A+',geno:'AS',prog:3,level:'200',phone:'08055555555',addr:'5 Unity Street, Enugu',ecn:'Mr. Paul Okafor',ecp:'08066666666',ece:''}],
+ hist:[{id:1,sid:1,type:'Illness',desc:'Malaria',year:'2021'},{id:2,sid:2,type:'Chronic Condition',desc:'Asthma',year:'2018'}],
+ alg:[{id:1,sid:2,allergen:'Penicillin',reaction:'Skin rash',sev:'Moderate'}],
+ meds:[{id:1,name:'Paracetamol',strength:'500mg',stock:200},{id:2,name:'Artemether-Lumefantrine',strength:'80/480mg',stock:80},{id:3,name:'Amoxicillin',strength:'500mg',stock:120},{id:4,name:'Salbutamol inhaler',strength:'100mcg',stock:40}],
+ visits:[{id:1,sid:1,staff:1,date:'2026-11-10 09:30',complaint:'Fever and headache',symptoms:'High temperature, body aches',status:'Completed',vit:{temp:'38.6',bp:'120/80',pulse:'88',resp:'18',weight:'70',height:'175'},dx:[{c:'Malaria',icd:'B54',notes:'Confirmed by rapid test'}],rx:[{med:2,dose:'4 tablets',freq:'Twice daily',dur:'3 days'},{med:1,dose:'2 tablets',freq:'Three times daily',dur:'3 days'}],tx:'Rest, fluids and antimalarial therapy',fu:'2026-12-17'}],
+ appts:[],audit:[]}}
+function load(){try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null}if(!D)D=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+const id=()=>++D.n,by=(a,i)=>D[a].find(x=>x.id==i);
+function log(act,tbl,rec,det){D.audit.unshift({t:NOW(),u:U?U.user:'-',tbl:tbl||'',rec:rec||'',act,det:det||''});D.audit=D.audit.slice(0,500)}
+const can=(...r)=>U&&r.includes(U.role);
+const sName=s=>`${s.first} ${s.last}`;
+const dept=s=>by('depts',by('progs',s.prog).dept);
+const F=(n,l,v='',o={})=>{const r=o.r?' required':'',c=o.c||'';let i;
+ if(o.sel)i=`<select name="${n}"${r}><option value="">Select</option>${o.sel.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`}).join('')}</select>`;
+ else if(o.area)i=`<textarea name="${n}" rows="2"${r}>${esc(v)}</textarea>`;
+ else i=`<input name="${n}" type="${o.t||'text'}" value="${esc(v)}"${o.step?` step="${o.step}"`:''}${r}>`;
+ return`<label class="${c}">${esc(l)}${o.r?' *':''}${i}</label>`};
+const alertBox=a=>a.length?`<div class="al wa"><b>Allergy warning:</b> ${a.map(x=>esc(`${x.allergen}, ${x.reaction} (${x.sev})`)).join('; ')}</div>`:`<div class="al nu">No known allergies recorded.</div>`;
+const tbl=(h,rows,empty)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${h.length}" class="mu">${empty||'Nothing to show yet.'}</td></tr>`}</tbody></table></div>`;
+
+function nav(p,t){return`<a href="#${p}" data-a="nav" data-p="${p}" class="${V.p===p?'on':''}">${t}</a>`}
+function shell(body){
+ const flash=FL?`<div class="al ${FL.e?'er':'ok'}" role="status">${esc(FL.m)}</div>`:'';FL=null;
+ return`<header><b>University Clinic</b>${nav('dashboard','Dashboard')}${nav('students','Students')}${nav('appointments','Appointments')}${can('Doctor','Administrator')?nav('reports','Reports'):''}${can('Administrator')?nav('audit','Audit log')+nav('staff','Staff'):''}<span class="sp"></span><span class="sm">${esc(U.name)} (${U.role})</span><button data-a="out">Sign out</button></header><main>${flash}${body}</main>`}
+
+const P={};
+P.login=()=>`<div class="login"><h1>University Clinic</h1><form class="card" data-f="login"><span class="mu">Staff sign in</span>${FL?`<div class="al er">${esc(FL.m)}</div>`:''}${F('user','Username','',{r:1})}${F('pw','Password','',{r:1,t:'password'})}<button class="btn">Sign in</button><span class="sm mu">Forgot password? Contact the administrator.<br>Demo accounts: dr.obi, dr.bello, n.joy, admin. Password ${pw0}</span></form></div>`;
+
+P.dashboard=()=>{const t=TODAY(),op=D.visits.filter(v=>v.status==='Open'),cc={};
+ D.visits.forEach(v=>v.dx.forEach(x=>cc[x.c]=(cc[x.c]||0)+1));
+ const fu=D.visits.filter(v=>v.fu&&v.fu>=t&&v.fu<=new Date(Date.now()+7*864e5).toISOString().slice(0,10)).length;
+ const st=(l,n)=>`<div class="card"><div class="mu sm">${l}</div><div class="big">${n}</div></div>`;
+ return`<div class="top"><h1>Dashboard</h1><span class="mu">${new Date().toDateString()}</span></div>
+ <div class="g g4">${st('Visits today',D.visits.filter(v=>v.date.startsWith(t)).length)}${st('Open visits',op.length)}${st('Follow-ups due (7 days)',fu)}${st('Registered students',D.students.length)}</div>
+ <form class="row" style="margin:16px 0" data-f="quick">${F('q','Quick find student','',{c:'w2'})}<button class="btn">Find</button><a class="btn o" href="#" data-a="sform">Add student</a></form>
+ <div class="g g2"><div><h2>Open visits</h2>${tbl(['Date','Student','Complaint','By',''],op.map(v=>`<tr><td>${v.date}</td><td>${esc(sName(by('students',v.sid)))}</td><td>${esc(v.complaint)}</td><td>${esc(by('staff',v.staff).name)}</td><td><a href="#" data-a="visit" data-i="${v.id}">Open</a></td></tr>`),'No open visits.')}</div>
+ <div><h2>Common conditions</h2>${tbl(['Condition','Cases'],Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>`<tr><td>${esc(k)}</td><td>${n}</td></tr>`),'No diagnoses yet.')}</div></div>`};
+
+P.students=()=>{const q=(V.q||'').toLowerCase(),d=V.d||'';
+ const rs=D.students.filter(s=>(!q||[s.matric,s.card,sName(s)].some(x=>x.toLowerCase().includes(q)))&&(!d||dept(s).id==d));
+ return`<div class="top"><h1>Find a student</h1><a class="btn" href="#" data-a="sform">Add student</a></div>
+ <form class="row" data-f="search">${F('q','Matric number, card number or name',V.q||'',{c:'w2'})}${F('d','Department',d,{sel:D.depts.map(x=>[x.id,x.name])})}<button class="btn">Search</button></form><div style="height:12px"></div>
+ ${rs.length?tbl(['Matric no.','Name','Department','Level','Last visit',''],rs.map(s=>{const lv=D.visits.filter(v=>v.sid==s.id).map(v=>v.date).sort().pop();return`<tr><td>${esc(s.matric)}</td><td>${esc(sName(s))}</td><td>${esc(dept(s).name)}</td><td>${s.level}</td><td>${lv?lv.slice(0,10):'-'}</td><td><a href="#" data-a="stu" data-i="${s.id}">Open</a></td></tr>`})):`<div class="al nu">No student matches this search. <a href="#" data-a="sform">Add student</a></div>`}`};
+
+P.sform=()=>{const s=V.i?by('students',V.i):{};
+ return`<h1>${V.i?'Edit student':'Add student'}</h1>${V.err?`<div class="al er">${esc(V.err)}</div>`:''}<form class="card g" data-f="sform">
+ <div class="row">${F('matric','Matric number',s.matric,{r:1})}${F('card','Clinic card number',s.card,{r:1})}${F('level','Level',s.level,{r:1,sel:['100','200','300','400','500','600']})}</div>
+ <div class="row">${F('first','First name',s.first,{r:1})}${F('last','Last name',s.last,{r:1})}${F('other','Other name',s.other)}</div>
+ <div class="row">${F('gender','Gender',s.gender,{r:1,sel:['Male','Female']})}${F('dob','Date of birth',s.dob,{r:1,t:'date'})}${F('blood','Blood group',s.blood,{sel:['A+','A-','B+','B-','AB+','AB-','O+','O-']})}${F('geno','Genotype',s.geno,{sel:['AA','AS','SS','AC','SC']})}</div>
+ <div class="row">${F('prog','Programme',s.prog,{r:1,c:'w2',sel:D.progs.map(p=>[p.id,`${p.name} (${by('depts',p.dept).name})`])})}${F('phone','Phone',s.phone,{r:1})}</div>
+ ${F('addr','Address',s.addr,{r:1,area:1})}
+ <div class="row">${F('ecn','Emergency contact name',s.ecn,{r:1})}${F('ecp','Emergency contact phone',s.ecp,{r:1})}${F('ece','Emergency contact email',s.ece,{t:'email'})}</div>
+ <div><button class="btn">Save student</button> <a class="btn o" href="#" data-a="${V.i?'stu':'nav'}" data-i="${V.i||''}" data-p="students">Cancel</a></div></form>`};
+
+P.stu=()=>{const s=by('students',V.i),al=D.alg.filter(a=>a.sid==s.id),tab=V.tab||'a',vs=D.visits.filter(v=>v.sid==s.id).sort((a,b)=>b.date.localeCompare(a.date));
+ const tb=(k,t)=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}">${t}</button>`,w=can('Doctor','Nurse');
+ let c='';
+ if(tab==='a')c=`<p>${esc(by('progs',s.prog).name)}, ${esc(dept(s).name)}, ${s.level} level<br>Phone ${esc(s.phone)} · ${esc(s.addr)}<br>Emergency contact: ${esc(s.ecn)}, ${esc(s.ecp)} ${esc(s.ece)}</p>`;
+ if(tab==='b')c=`<ul>${D.hist.filter(h=>h.sid==s.id).map(h=>`<li><b>${esc(h.type)}:</b> ${esc(h.desc)} ${esc(h.year)}</li>`).join('')||'<li class="mu">No history recorded.</li>'}</ul>${w?`<form class="row" data-f="hist">${F('type','Type','',{r:1,sel:['Illness','Surgery','Chronic Condition','Family History']})}${F('desc','Description','',{r:1,c:'w2'})}${F('year','Year','',{t:'number',c:'w1'})}<button class="btn">Add</button></form>`:''}`;
+ if(tab==='c')c=tbl(['Date','Symptoms','Diagnosis','Prescription','Attended by','Status'],vs.map(v=>`<tr><td><a href="#" data-a="visit" data-i="${v.id}">${v.date.slice(0,10)}</a></td><td>${esc(v.symptoms||v.complaint)}</td><td>${esc(v.dx.map(x=>x.c).join('; '))}</td><td>${esc(v.rx.map(r=>by('meds',r.med).name+' '+r.dose).join('; '))}</td><td>${esc(by('staff',v.staff).name)}</td><td><span class="bd ${v.status}">${v.status}</span></td></tr>`),'No visits recorded yet.');
+ if(tab==='d')c=`<ul>${al.map(a=>`<li>${esc(a.allergen)}: ${esc(a.reaction)} (${a.sev})</li>`).join('')||'<li class="mu">None recorded.</li>'}</ul>${w?`<form class="row" data-f="alg">${F('allergen','Allergen','',{r:1})}${F('reaction','Reaction')}${F('sev','Severity','',{r:1,sel:['Mild','Moderate','Severe']})}<button class="btn">Add</button></form>`:''}`;
+ return`${alertBox(al)}<div class="top"><div><h1 style="margin:0">${esc(`${s.first} ${s.other||''} ${s.last}`)}</h1><span class="mu">${esc(s.matric)} · ${s.gender} · Age ${age(s.dob)} · Blood group ${s.blood||'unknown'} · Genotype ${s.geno||'unknown'}</span></div><div><a class="btn o" href="#" data-a="sform" data-i="${s.id}">Edit student</a> ${w?`<a class="btn" href="#" data-a="nv" data-i="${s.id}">New visit</a>`:''}</div></div>
+ <div class="tabs">${tb('a','Overview')}${tb('b','Medical history')}${tb('c','Visits')}${tb('d','Allergies')}</div><div class="card" style="border-top:0;border-radius:0 0 8px 8px">${c}</div>`};
+
+P.visit=()=>{const v=V.i?by('visits',V.i):null,s=by('students',v?v.sid:V.s),al=D.alg.filter(a=>a.sid==s.id),dr=can('Doctor'),done=v&&v.status==='Completed';
+ const ml=D.meds.map(m=>[m.id,`${m.name} ${m.strength} (stock ${m.stock})`]);
+ return`<h1>${v?`Visit of ${v.date.slice(0,10)} <span class="bd ${v.status}">${v.status}</span>`:'New visit'}</h1><p>Student: <a href="#" data-a="stu" data-i="${s.id}">${esc(sName(s))}</a> · ${esc(s.matric)}</p>${alertBox(al)}${V.err?`<div class="al er">${esc(V.err)}</div>`:''}
+ ${v?`<div class="card" style="margin-bottom:12px"><b>Complaint:</b> ${esc(v.complaint)}<br><b>Symptoms:</b> ${esc(v.symptoms)}<br><b>Vitals:</b> Temp ${esc(v.vit.temp)} °C, BP ${esc(v.vit.bp)}, pulse ${esc(v.vit.pulse)}, weight ${esc(v.vit.weight)} kg${v.dx.length?`<br><b>Diagnosis:</b> ${esc(v.dx.map(x=>x.c).join('; '))}`:''}${v.rx.length?`<br><b>Prescription:</b> ${esc(v.rx.map(r=>`${by('meds',r.med).name} ${r.dose}, ${r.freq}, ${r.dur}`).join('; '))}`:''}${v.tx?`<br><b>Treatment:</b> ${esc(v.tx)}`:''}</div>`:''}
+ ${done?'<div class="al nu">This visit is completed.</div>':`<form class="card g" data-f="visit">
+ ${v?'':`<div class="row">${F('temp','Temperature (°C)','',{t:'number',step:'0.1'})}${F('bp','Blood pressure')}${F('pulse','Pulse',' ',{t:'number'})}${F('resp','Respiratory rate','',{t:'number'})}${F('weight','Weight (kg)','',{t:'number',step:'0.1'})}${F('height','Height (cm)','',{t:'number',step:'0.1'})}</div><div class="row">${F('complaint','Complaints','',{r:1,area:1,c:'w2'})}${F('symptoms','Symptoms','',{area:1,c:'w2'})}</div>`}
+ ${dr?`<h2>Diagnosis</h2><div class="row">${F('dx','Condition')}${F('icd','ICD-10 code','',{c:'w1'})}${F('notes','Notes',' ',{c:'w2'})}</div><h2>Prescription and treatment</h2><div class="row">${F('med','Drug','',{sel:ml,c:'w2'})}${F('dose','Dosage')}${F('freq','Frequency')}${F('dur','Duration')}</div><div class="row">${F('tx','Treatment or procedure','',{area:1,c:'w2'})}${F('fu','Follow-up date','',{t:'date'})}</div><div><button class="btn o" name="b" value="open">Save as open</button> <button class="btn" name="b" value="done">Complete visit</button></div>`:`<div class="al nu">Diagnosis and prescription: Doctor only.</div><div><button class="btn" name="b" value="open">Save as open</button></div>`}</form>`}`};
+
+P.appointments=()=>`<h1>Appointments</h1>${V.err?`<div class="al er">${esc(V.err)}</div>`:''}${can('Doctor','Nurse')?`<form class="row" data-f="appt" style="margin-bottom:14px">${F('matric','Matric number','',{r:1})}${F('when','Date and time','',{r:1,t:'datetime-local'})}${F('reason','Reason','',{r:1,c:'w2'})}<button class="btn">Book</button></form>`:''}
+ ${tbl(['When','Student','Reason','Status',''],D.appts.slice().sort((a,b)=>b.when.localeCompare(a.when)).map(a=>{const s=by('students',a.sid);return`<tr><td>${a.when.replace('T',' ')}</td><td>${esc(sName(s))} (${esc(s.matric)})</td><td>${esc(a.reason)}</td><td>${a.status}</td><td>${a.status==='Scheduled'&&can('Doctor','Nurse')?`<button class="btn s" data-a="ap" data-i="${a.id}" data-s="Completed">Done</button> <button class="btn s d" data-a="ap" data-i="${a.id}" data-s="Cancelled">Cancel</button>`:''}</td></tr>`}),'No appointments booked.')}`;
+
+function repData(){const f=V.from||new Date(Date.now()-365*864e5).toISOString().slice(0,10),t=V.to||TODAY();
+ const vs=D.visits.filter(v=>v.date.slice(0,10)>=f&&v.date.slice(0,10)<=t&&(!V.d||dept(by('students',v.sid)).id==V.d)&&(!can('Doctor')||v.staff==U.id));return{f,t,vs}}
+P.reports=()=>{const{f,t,vs}=repData(),agg=(fn)=>{const m={};vs.forEach(v=>fn(v).forEach(k=>{(m[k]=m[k]||{c:0,u:new Set()}).c++;m[k].u.add(v.sid)}));return m};
+ const blk=(title,m,h,u)=>`<div><h2>${title}</h2>${tbl(h,Object.entries(m).sort((a,b)=>b[1].c-a[1].c).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.c}</td>${u?`<td>${x.u.size}</td>`:''}</tr>`),'No visits in this period.')}</div>`;
+ return`<div class="top"><h1>Reports ${can('Doctor')?'(your visits)':''}</h1>${dl?'<button class="btn o" data-a="csv">Export CSV</button>':''}</div>
+ <form class="row" data-f="rep">${F('from','From',f,{t:'date'})}${F('to','To',t,{t:'date'})}${F('d','Department',V.d||'',{sel:D.depts.map(x=>[x.id,x.name])})}<button class="btn">Apply</button></form>
+ <div class="g g2">${blk('Visits per month',agg(v=>[v.date.slice(0,7)]),['Month','Visits','Students'],1)}${blk('Common conditions',agg(v=>v.dx.map(x=>x.c)),['Condition','Cases'])}${blk('Visits by department',agg(v=>[dept(by('students',v.sid)).name]),['Department','Visits','Students'],1)}</div>`};
+
+P.audit=()=>{const t=V.t||'';return`<h1>Audit log <span class="bd Open">Read only</span></h1><form class="row" data-f="aud">${F('t','Table',t,{sel:['students','clinic_visits','allergies','medical_history','appointments','clinic_staff','session']})}<button class="btn">Filter</button></form><div style="height:12px"></div>${tbl(['Time','User','Table','Record','Action','Change'],D.audit.filter(a=>!t||a.tbl===t).map(a=>`<tr><td>${a.t}</td><td>${esc(a.u)}</td><td>${esc(a.tbl||'-')}</td><td>${esc(a.rec||'-')}</td><td>${esc(a.act)}</td><td>${esc(a.det||'-')}</td></tr>`),'No activity logged.')}`};
+
+P.staff=()=>`<h1>Staff accounts</h1>${V.err?`<div class="al er">${esc(V.err)}</div>`:''}<form class="row" data-f="staff" style="margin-bottom:14px">${F('name','Full name','',{r:1})}${F('user','Username','',{r:1})}${F('role','Role','',{r:1,sel:['Doctor','Nurse','Pharmacist','Lab Technician','Administrator']})}${F('pw','Password (8+)','',{r:1,t:'password'})}<button class="btn">Add staff</button></form>
+ ${tbl(['Name','Role','Username','Reset password'],D.staff.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.role}</td><td>${esc(x.user)}</td><td><form class="row" data-f="reset" data-i="${x.id}" style="flex-wrap:nowrap"><input name="pw" type="password" placeholder="New password" required><button class="btn s d">Reset</button></form></td></tr>`))}
+ <p><button class="btn o" data-a="wipe">Reset all demo data</button> <span class="sm mu">${V.wipe?'Click again to confirm. This erases every record in this browser.':''}</span></p>`;
+
+function render(){const a=$('#app');if(!U&&V.p!=='login')V={p:'login'};a.innerHTML=U?shell(P[V.p]()):P.login();window.scrollTo(0,0)}
+function go(p,x={},m,e){V={p,...x};if(m)FL={m,e};if(['dashboard','students','appointments','reports','audit','staff'].includes(p)){try{history.replaceState(null,'','#'+p)}catch(_){}}render()}
+
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;ev.preventDefault();const a=t.dataset.a,i=t.dataset.i;
+ if(a==='nav')go(t.dataset.p);
+ else if(a==='out'){log('Logout','session');save();U=null;go('login')}
+ else if(a==='sform')go('sform',{i});
+ else if(a==='stu')go('stu',{i});
+ else if(a==='nv')go('visit',{s:i});
+ else if(a==='visit')go('visit',{i});
+ else if(a==='tab'){V.tab=t.dataset.k;render()}
+ else if(a==='ap'){by('appts',i).status=t.dataset.s;log('Update','appointments',i,'status: '+t.dataset.s);save();go('appointments',{},'Appointment updated.')}
+ else if(a==='csv')csv();
+ else if(a==='wipe'){if(!V.wipe){V.wipe=1;render()}else{localStorage.removeItem(KEY);D=seed();log('Reset data','session');save();go('staff',{},'Demo data restored.')}}});
+
+document.addEventListener('submit',ev=>{const f=ev.target.closest('[data-f]');if(!f)return;ev.preventDefault();const k=f.dataset.f,d=Object.fromEntries(new FormData(f).entries());
+ Object.keys(d).forEach(x=>{if(typeof d[x]==='string')d[x]=d[x].trim()});
+ if(ev.submitter&&ev.submitter.name)d[ev.submitter.name]=ev.submitter.value;
+ H[k](d,f)});
+
+const H={
+login(d){const u=D.staff.find(x=>x.user===d.user&&x.pw===d.pw);if(!u){FL={m:'Username or password is incorrect.',e:1};return render()}
+ U=u;log('Login','session');save();go(u.role==='Administrator'?'reports':'dashboard')},
+quick(d){go('students',{q:d.q})},search(d){go('students',{q:d.q,d:d.d})},
+sform(d){const dup=D.students.find(s=>(s.matric===d.matric||s.card===d.card)&&s.id!=V.i);
+ if(dup){V.err='Matric number or card number already exists.';return render()}
+ if(V.i){const s=by('students',V.i),df=Object.keys(d).filter(k=>String(s[k]??'')!==d[k]).map(k=>`${k}: ${s[k]??''} -> ${d[k]}`);d.prog=+d.prog;Object.assign(s,d);log('Update','students',s.id,df.join('; '));save();go('stu',{i:s.id},'Student saved.')}
+ else{d.id=id();d.prog=+d.prog;D.students.push(d);log('Create','students',d.id);save();go('stu',{i:d.id},'Student saved.')}},
+hist(d){const i=id();D.hist.push({id:i,sid:V.i,type:d.type,desc:d.desc,year:d.year});log('Create','medical_history',i);save();go('stu',{i:V.i,tab:'b'},'Record added.')},
+alg(d){const i=id();D.alg.push({id:i,sid:V.i,allergen:d.allergen,reaction:d.reaction,sev:d.sev});log('Create','allergies',i);save();go('stu',{i:V.i,tab:'d'},'Allergy added.')},
+visit(d){const v=V.i?by('visits',V.i):null,sid=v?v.sid:V.s,dr=can('Doctor'),al=D.alg.filter(a=>a.sid==sid);
+ if(dr&&d.b==='done'&&!d.dx&&!(v&&v.dx.length)){V.err='A doctor must enter a diagnosis before completing the visit.';return render()}
+ const m=d.med&&by('meds',d.med);const bad=m&&al.find(a=>m.name.toLowerCase().includes(a.allergen.toLowerCase()));
+ if(bad){V.err=`Blocked: the student is allergic to ${bad.allergen}.`;return render()}
+ let x=v;if(!x){x={id:id(),sid:+sid,staff:U.id,date:NOW(),complaint:d.complaint,symptoms:d.symptoms,status:'Open',vit:{temp:d.temp,bp:d.bp,pulse:d.pulse,resp:d.resp,weight:d.weight,height:d.height},dx:[],rx:[],tx:'',fu:''};D.visits.push(x);log('Create','clinic_visits',x.id)}
+ if(dr){if(d.dx){x.dx.push({c:d.dx,icd:d.icd,notes:d.notes});log('Create','diagnoses',x.id,d.dx)}
+  if(m&&d.dose){x.rx.push({med:m.id,dose:d.dose,freq:d.freq||'-',dur:d.dur||'-'});log('Create','prescriptions',x.id,m.name)}
+  if(d.tx){x.tx=d.tx;x.fu=d.fu}
+  if(d.b==='done'){x.status='Completed';log('Complete','clinic_visits',x.id)}}
+ save();go('stu',{i:x.sid,tab:'c'},'Visit saved.')},
+appt(d){const s=D.students.find(x=>x.matric.toLowerCase()===d.matric.toLowerCase());if(!s){V.err='No student has that matric number.';return render()}
+ const i=id();D.appts.push({id:i,sid:s.id,staff:U.id,when:d.when,reason:d.reason,status:'Scheduled'});log('Create','appointments',i);save();go('appointments',{},'Appointment booked.')},
+rep(d){go('reports',{from:d.from,to:d.to,d:d.d})},aud(d){go('audit',{t:d.t})},
+staff(d){if(d.pw.length<8){V.err='Password must have at least 8 characters.';return render()}
+ if(D.staff.some(x=>x.user===d.user)){V.err='That username already exists.';return render()}
+ const i=id();D.staff.push({id:i,name:d.name,role:d.role,user:d.user,pw:d.pw});log('Create','clinic_staff',i);save();go('staff',{},'Staff account saved.')},
+reset(d,f){if(d.pw.length<8){V.err='Password must have at least 8 characters.';return render()}
+ by('staff',f.dataset.i).pw=d.pw;log('Reset password','clinic_staff',f.dataset.i);save();go('staff',{},'Password reset.')}};
+
+async function csv(){const{vs}=repData(),q=x=>`"${String(x??'').replace(/"/g,'""')}"`;
+ const t=['Date,Matric,Student,Diagnosis,Status',...vs.map(v=>{const s=by('students',v.sid);return[v.date,s.matric,sName(s),v.dx.map(x=>x.c).join('; '),v.status].map(q).join(',')})].join('\n');
+ try{await dl.save({filename:'clinic_visits.csv',data:t});log('Export','clinic_visits');save()}catch(e){}}
+
+load();
+if(window.claude&&claude.use)claude.use('downloads').then(x=>{dl=x;if(U&&V.p==='reports')render()}).catch(()=>{});
+render();
+</script></body></html>
